@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title TheFirstBase
+ * @dev The foundational registry for any new protocol on the Base L2.
+ */
+contract BaseCore is Ownable {
+    string public protocolName;
+    uint256 public version;
+    
+    // Mapping of modules (e.g., "Vault", "Market", "Token") to their addresses
+    mapping(string => address) public modules;
+
+    event ModuleLinked(string indexed moduleName, address moduleAddress);
+    event ProtocolUpgraded(uint256 newVersion);
+
+    constructor(string memory _name) Ownable(msg.sender) {
+        protocolName = _name;
+        version = 1;
+    }
+
+    /**
+     * @notice Link a new module to your protocol "Base".
+     */
+    function linkModule(string calldata _name, address _module) external onlyOwner {
+        require(_module != address(0), "Cannot link empty address");
+        modules[_name] = _module;
+        emit ModuleLinked(_name, _module);
+    }
+
+    /**
+     * @notice Upgrade the protocol version.
+     */
+    function upgradeVersion() external onlyOwner {
+        version++;
+        emit ProtocolUpgraded(version);
+    }
+}
